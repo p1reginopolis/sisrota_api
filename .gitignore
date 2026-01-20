@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# Arquivos de Configuração e Credenciais (NUNCA ENVIAR PARA O GITHUB)
+credentials.json
+token.json
+config.json
+
+# Arquivos Gerados
+report.xlsx
+output.xlsx
+*.xlsx
+*.log
+
+# IDE
+.vscode/
+.idea/
