@@ -43,6 +43,15 @@ def generate_excel(data, filename="output.xlsx"):
         # Apply map only to object columns (strings) to be efficient
         for col in df.select_dtypes(include=['object']).columns:
             df[col] = df[col].apply(sanitize_for_excel)
+        
+        # Specific formatting for VISITA_CPF
+        if 'VISITA_CPF' in df.columns:
+            # Remove non-numeric characters (keep only digits)
+            df['VISITA_CPF'] = df['VISITA_CPF'].astype(str).str.replace(r'[^\d]', '', regex=True)
+            # Convert to numeric to ensure "numeric format" in Excel (as requested)
+            # Note: This removes leading zeros (e.g., 0123 -> 123). 
+            # If preserving leading zeros is preferred, comment out the next line.
+            df['VISITA_CPF'] = pd.to_numeric(df['VISITA_CPF'], errors='coerce')
 
         try:
             df.to_excel(filename, index=False)

@@ -7,6 +7,7 @@ import os
 import schedule
 from api_client import fetch_data
 from excel_generator import generate_excel
+from json_generator import generate_json
 from drive_uploader import upload_file_to_drive
 
 CONFIG_FILE = "config.json"
@@ -127,22 +128,43 @@ class App:
         try:
             file_path = generate_excel(data, "report.xlsx")
         except Exception as e:
-            self.log(str(e))
-            return
+            self.log(f"Excel Generation Failure: {str(e)}")
+            file_path = None # Ensure it's None if failed
+        
+        # 2.1 Generate JSON
+        try:
+            json_path = generate_json(data, "data.json")
+        except Exception as e:
+            self.log(f"JSON Generation Failure: {str(e)}")
+            json_path = None
 
-        if not file_path:
-            self.log("Failed to generate Excel (Unknown reason).")
+        if not file_path and not json_path:
+            self.log("Failed to generate both Excel and JSON.")
             return
 
         # 3. Upload to Drive
-        try:
-            success = upload_file_to_drive(file_path, folder_id, creds_path)
-            if success:
-                self.log("Successfully uploaded to Google Drive.")
-            else:
-                self.log("Failed to upload to Google Drive.")
-        except Exception as e:
-            self.log(str(e))
+        
+        # Upload Excel (Convert to Sheet)
+        if file_path:
+            try:
+                success = upload_file_to_drive(file_path, folder_id, creds_path, convert_to_sheet=True)
+                if success:
+                    self.log("Successfully uploaded Google Sheet.")
+                else:
+                    self.log("Failed to upload Google Sheet.")
+            except Exception as e:
+                self.log(f"Sheet Upload Error: {str(e)}")
+
+        # Upload JSON (Keep ID)
+        if json_path:
+            try:
+                success_json = upload_file_to_drive(json_path, folder_id, creds_path, convert_to_sheet=False)
+                if success_json:
+                    self.log("Successfully uploaded JSON (Fixed ID).")
+                else:
+                    self.log("Failed to upload JSON.")
+            except Exception as e:
+                self.log(f"JSON Upload Error: {str(e)}")
 
 
     def worker(self):

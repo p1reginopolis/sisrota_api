@@ -18,6 +18,7 @@ report.xlsx
 output.xlsx
 *.xlsx
 *.log
+data.json
 
 # IDE
 .vscode/
